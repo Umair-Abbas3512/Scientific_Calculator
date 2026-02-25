@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Scientific Calculator</title>
+    <style>
+        body {
+            background: black;
+            font-family: monospace;
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+            color: #00ff99;
+        }
+
+        #calculator {
+            background: #111;
+            padding: 20px;
+            border-radius: 12px;
+            width: 360px;
+            box-shadow: 0 0 20px #00ff99;
+        }
+
+        #display {
+            width: 100%;
+            height: 50px;
+            font-size: 22px;
+            background: black;
+            color: #00ff99;
+            border: 1px solid #00ff99;
+            text-align: right;
+            margin-bottom: 15px;
+            padding: 5px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 15px;
+            background: black;
+            color: #00ff99;
+            border: 1px solid #00ff99;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #00ff99;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+<div id="calculator">
+    <input type="text" id="display" readonly>
+
+    <div class="buttons">
+        <button data-value="C">C</button>
+        <button data-value="(">(</button>
+        <button data-value=")">)</button>
+        <button data-value="/">/</button>
+        <button data-value="*">*</button>
+
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button data-value="-">-</button>
+        <button data-value="+">+</button>
+
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button data-value="^">x²</button>
+        <button data-value="sqrt">√</button>
+
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button data-value="log">log</button>
+        <button data-value="ln">ln</button>
+
+        <button data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button data-value="pi">π</button>
+        <button data-value="sin">sin</button>
+        <button data-value="cos">cos</button>
+
+        <button data-value="tan">tan</button>
+        <button data-value="=" style="grid-column: span 4; background:#00ff99; color:black;">=</button>
+    </div>
+</div>
+
+<script>
+class ScientificCalculator {
+    constructor(display) {
+        this.display = display;
+        this.expression = "";
+        this.init();
+    }
+
+    init() {
+        document.querySelectorAll("button").forEach(btn => {
+            btn.addEventListener("click", () => {
+                this.handleInput(btn.dataset.value);
+            });
+        });
+
+        document.addEventListener("keydown", (e) => {
+            this.handleKeyboard(e.key);
+        });
+    }
+
+    handleKeyboard(key) {
+        if (!isNaN(key) || "+-*/().".includes(key)) {
+            this.expression += key;
+        } else if (key === "Enter") {
+            this.calculate();
+        } else if (key === "Backspace") {
+            this.expression = this.expression.slice(0, -1);
+        }
+        this.updateDisplay();
+    }
+
+    handleInput(value) {
+        if (value === "C") {
+            this.expression = "";
+        } else if (value === "=") {
+            this.calculate();
+            return;
+        } else if (value === "pi") {
+            this.expression += Math.PI;
+        } else if (value === "^") {
+            this.expression = Math.pow(this.safeEval(), 2);
+        } else if (value === "sqrt") {
+            this.expression = Math.sqrt(this.safeEval());
+        } else if (value === "sin") {
+            this.expression = Math.sin(this.toRadians(this.safeEval()));
+        } else if (value === "cos") {
+            this.expression = Math.cos(this.toRadians(this.safeEval()));
+        } else if (value === "tan") {
+            this.expression = Math.tan(this.toRadians(this.safeEval()));
+        } else if (value === "log") {
+            this.expression = Math.log10(this.safeEval());
+        } else if (value === "ln") {
+            this.expression = Math.log(this.safeEval());
+        } else {
+            this.expression += value;
+        }
+        this.updateDisplay();
+    }
+
+    calculate() {
+        try {
+            this.expression = this.safeEval();
+        } catch {
+            this.expression = "Error";
+        }
+        this.updateDisplay();
+    }
+
+    safeEval() {
+        return Function('"use strict"; return (' + this.expression + ')')();
+    }
+
+    toRadians(deg) {
+        return deg * (Math.PI / 180);
+    }
+
+    updateDisplay() {
+        this.display.value = this.expression;
+    }
+}
+
+new ScientificCalculator(document.getElementById("display"));
+</script>
+
+</body>
+</html>
